@@ -1325,14 +1325,7 @@ return [$color->id => $formattedName];
                     </div>
                 </div>
                                 @php
-                                $reservedIds = collect($vehicles)->pluck('booking_person_id')->filter()->unique()->toArray();
-                                $reservedMap = [];
-                                if (!empty($reservedIds)) {
-                                        $reservedUsers = \App\Models\User::whereIn('id', $reservedIds)->get(['id','name']);
-                                        foreach ($reservedUsers as $u) {
-                                                $reservedMap[$u->id] = $u->name;
-                                        }
-                                }
+                                $reservedMap = $reservedSalespersons ?? [];
                                 $currentUserId = auth()->user()->id;
                                 @endphp
                                 <div class="row">
