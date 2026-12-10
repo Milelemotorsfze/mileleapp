@@ -1623,6 +1623,7 @@ class PurchasingOrderController extends Controller
                 $sales_persons->prepend($currentSalesPerson);
             }
         }
+        $reservedSalespersons = $this->reservedSalespersonNames($purchasingOrder, $vehicles);
 
         return view('purchase.show', [
             'currentId' => $id,
@@ -1665,8 +1666,33 @@ class PurchasingOrderController extends Controller
             'vehiclesdn',
             'purchaseOrders',
             'purchasingOrderTotalCost',
-            'sales_persons'
+            'sales_persons',
+            'reservedSalespersons'
         ));
+    }
+
+    /**
+     * Names for the "Reserved Salesperson" line on the PO page, keyed by user id: the PO's own
+     * reservation salesperson first, then anyone else holding a reservation on one of its vehicles.
+     * The PO's salesperson is listed even when none of its vehicles carry the reservation (all
+     * vehicles were already sold, cancelled or reserved by someone else when it was set).
+     */
+    private function reservedSalespersonNames(PurchasingOrder $purchasingOrder, $vehicles): array
+    {
+        $ids = collect([$purchasingOrder->sales_person_id])
+            ->merge(collect($vehicles)->pluck('booking_person_id'))
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+        if ($ids->isEmpty()) {
+            return [];
+        }
+        $names = User::whereIn('id', $ids)->pluck('name', 'id');
+
+        return $ids->filter(fn ($id) => $names->has($id))
+            ->mapWithKeys(fn ($id) => [$id => $names[$id]])
+            ->all();
     }
 
     public function importCsvFile(Request $request)
