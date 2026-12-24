@@ -546,13 +546,17 @@ class QuotationController extends Controller
 
         $pdf->setPrintHeader(false);
         $files[] = 'Quotations/'.$filename;
+        // Sales contract and bank details pages; the copy leaves RAK bank out (config/banks.php).
+        $attachment = \App\Support\HiddenBanks::isHidden('rak')
+            ? 'Quotations/quotation_attachment_documents_without_rak.pdf'
+            : 'Quotations/quotation_attachment_documents.pdf';
         if($quotation->third_party_payment === "Yes")
         {
-            $files[] = public_path('Quotations/quotation_attachment_documents.pdf');
+            $files[] = public_path($attachment);
         }
         else
         {
-            $files[] = 'Quotations/quotation_attachment_documents.pdf';
+            $files[] = $attachment;
         }
         foreach ($files as $file) {
             $pageCount = $pdf->setSourceFile($file);
