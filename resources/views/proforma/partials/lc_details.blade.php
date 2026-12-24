@@ -26,7 +26,8 @@
     $lcBankOptions = QuotationLcDetail::issuingBankOptions();
     $lcOtherBank = QuotationLcDetail::OTHER_BANK;
     $lcBankIsListed = filled($lcIssuingBank) && in_array($lcIssuingBank, $lcBankOptions, true);
-    $lcBankIsOther = filled($lcIssuingBank) && ! $lcBankIsListed;
+    $lcBankIsHidden = \App\Support\HiddenBanks::isHidden($lcIssuingBank);
+    $lcBankIsOther = filled($lcIssuingBank) && ! $lcBankIsListed && ! $lcBankIsHidden;
 @endphp
 
 <style>
@@ -109,6 +110,10 @@
                                 <select class="form-select @error('lc_issuing_bank') is-invalid @enderror"
                                         id="lc_issuing_bank_select" {{ $lcVisible ? 'required' : '' }}>
                                     <option value="">Select a bank</option>
+                                    {{-- Saved bank is hidden: keep its value on save without naming it. --}}
+                                    @if ($lcBankIsHidden)
+                                        <option value="{{ $lcIssuingBank }}" selected>Previously saved bank</option>
+                                    @endif
                                     @foreach ($lcBankOptions as $lcBankOption)
                                         <option value="{{ $lcBankOption }}" {{ $lcBankIsListed && $lcIssuingBank === $lcBankOption ? 'selected' : '' }}>
                                             {{ $lcBankOption }}

@@ -175,7 +175,7 @@
                         <td>{{ $pdfLcDetail->lc_number }}</td>
                     </tr>
                     @endif
-                    @if(filled($pdfLcDetail->issuing_bank))
+                    @if(filled($pdfLcDetail->issuing_bank) && ! \App\Support\HiddenBanks::isHidden($pdfLcDetail->issuing_bank))
                     <tr>
                         <td style="font-weight: bold;">Issuing Bank :</td>
                         <td>{{ $pdfLcDetail->issuing_bank }}</td>
@@ -553,7 +553,9 @@
             <div style="border: 1px solid #ccc; padding: 3px; margin-bottom: 10px;">
                 <p>Note:- Third Party Payments will not be accepted.</p>
             @if($quotation->document_type == 'Proforma Invoice')
-                @if($quotationDetail->selected_bank == "rak-aed")
+                @if(\App\Support\HiddenBanks::isHidden($quotationDetail->selected_bank))
+                {{-- Hidden bank: print no account details. --}}
+                @elseif($quotationDetail->selected_bank == "rak-aed")
                 Account Name : MlLELE MOTORS FZE<br>
                 IBAN : AE230400000882723910001<br>
                 Account No : 0882723910001<br>
@@ -633,7 +635,7 @@
                 Bank Name : HBZ BANK<br>
                 Branch Name : Main Branch, Dubai<br>
                 Bank Address : DUBAI UAE<br>
-                @else
+                @elseif(! \App\Support\HiddenBanks::isHidden('rak'))
                 Account Name : MlLELE MOTORS FZE<br>
                 IBAN : AE230400000882723910001<br>
                 Account No : 0882723910001<br>

@@ -728,11 +728,17 @@
                     </div>
                     <div class="col-sm-6">
                     <select name="select_bank" id="select_bank" class="form-control">
+                        {{-- Saved bank is hidden: keep its value on save without naming it. --}}
+                        @if(\App\Support\HiddenBanks::isHidden($quotation_details?->selected_bank))
+                        <option value="{{ $quotation_details->selected_bank }}" selected>Select Bank</option>
+                        @endif
+                        @unless(\App\Support\HiddenBanks::isHidden('rak'))
                         <option value="rak-aed" {{ (($quotation_details?->selected_bank ?? '') === 'rak-aed') ? 'selected' : '' }}>RAK BANK AED</option>
                         <option value="rak-usd" {{ (($quotation_details?->selected_bank ?? '') === 'rak-usd') ? 'selected' : '' }}>RAK BANK USD</option>
                         <option value="rak-eur" {{ (($quotation_details?->selected_bank ?? '') === 'rak-eur') ? 'selected' : '' }}>RAK BANK EUR</option>
                         <option value="rak-aud" {{ (($quotation_details?->selected_bank ?? '') === 'rak-aud') ? 'selected' : '' }}>RAK BANK AUD</option>
                         <option value="rak-jpy" {{ (($quotation_details?->selected_bank ?? '') === 'rak-jpy') ? 'selected' : '' }}>RAK BANK JPY</option>
+                        @endunless
                         <option value="hbz-aed" {{ (($quotation_details?->selected_bank ?? '') === 'hbz-aed') ? 'selected' : '' }}>HBZ BANK AED</option>
                         <option value="hbz-usd" {{ (($quotation_details?->selected_bank ?? '') === 'hbz-usd') ? 'selected' : '' }}>HBZ BANK USD</option>
                         <option value="hbz-eur" {{ (($quotation_details?->selected_bank ?? '') === 'hbz-eur') ? 'selected' : '' }}>HBZ BANK EUR</option>
@@ -2319,13 +2325,14 @@ $('#shipping_port').select2();
         $('#currency').on('change', function() {
             var currency = $(this).val();
             var $bankSelect = $('#select_bank');
+            var defaultBank = '{{ \App\Support\HiddenBanks::isHidden('rak') ? 'hbz' : 'rak' }}';
             if ($bankSelect.length) {
                 if (currency === 'USD') {
-                    $bankSelect.val('rak-usd');
+                    $bankSelect.val(defaultBank + '-usd');
                 } else if (currency === 'EUR') {
-                    $bankSelect.val('rak-eur');
+                    $bankSelect.val(defaultBank + '-eur');
                 } else if (currency === 'AED') {
-                    $bankSelect.val('rak-aed');
+                    $bankSelect.val(defaultBank + '-aed');
                 }
             }
             showPriceInSelectedValue();

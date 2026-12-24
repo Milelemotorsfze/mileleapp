@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HiddenBanks;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -96,6 +97,7 @@ class QuotationLcDetail extends Model
         return $fromMaster->merge($fromLcs)
             ->map(fn ($name) => trim((string) $name))
             ->filter()
+            ->reject(fn ($name) => HiddenBanks::isHidden($name))
             ->unique(fn ($name) => mb_strtolower($name))
             ->sort(SORT_NATURAL | SORT_FLAG_CASE)
             ->values()

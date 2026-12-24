@@ -686,11 +686,13 @@
                     </div>
                     <div class="col-sm-6">
                     <select name="select_bank" id="select_bank" class="form-control">
+                        @unless(\App\Support\HiddenBanks::isHidden('rak'))
                         <option value="rak-aed">RAK BANK AED</option>
                         <option value="rak-usd">RAK BANK USD</option>
                         <option value="rak-eur">RAK BANK EUR</option>
                         <option value="rak-aud">RAK BANK AUD</option>
                         <option value="rak-jpy">RAK BANK JPY</option>
+                        @endunless
                         <option value="hbz-aed">HBZ BANK AED</option>
                         <option value="hbz-usd">HBZ BANK USD</option>
                         <option value="hbz-eur">HBZ BANK EUR</option>
@@ -2128,13 +2130,14 @@ $('#shipping_port').select2();
         $('#currency').on('change', function() {
             var currency = $(this).val();
             var $bankSelect = $('#select_bank');
+            var defaultBank = '{{ \App\Support\HiddenBanks::isHidden('rak') ? 'hbz' : 'rak' }}';
             if ($bankSelect.length) {
                 if (currency === 'USD') {
-                    $bankSelect.val('rak-usd');
+                    $bankSelect.val(defaultBank + '-usd');
                 } else if (currency === 'EUR') {
-                    $bankSelect.val('rak-eur');
+                    $bankSelect.val(defaultBank + '-eur');
                 } else if (currency === 'AED') {
-                    $bankSelect.val('rak-aed');
+                    $bankSelect.val(defaultBank + '-aed');
                 }
             }
             showPriceInSelectedValue();
