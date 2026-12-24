@@ -14,7 +14,7 @@ class BanksController extends Controller
     public function index()
     {
         (new UserActivityController)->createActivity('View Bank Accounts');
-        $banks = BankMaster::all();
+        $banks = BankMaster::visible();
         return view('banks.index', compact('banks'));
     }
 
@@ -60,6 +60,7 @@ class BanksController extends Controller
     public function edit($id)
     {
     $bank = BankMaster::findOrFail($id);
+    abort_if(\App\Support\HiddenBanks::isHidden($bank->bank_name), 404);
     return view('banks.edit', compact('bank'));
     }
 
@@ -92,7 +93,7 @@ class BanksController extends Controller
     }
     public function getBanks()
     {
-        $banks = BankMaster::all();
+        $banks = BankMaster::visible();
         return response()->json($banks);
     }
 }

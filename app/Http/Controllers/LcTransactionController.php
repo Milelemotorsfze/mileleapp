@@ -167,7 +167,7 @@ class LcTransactionController extends Controller
      */
     private function bankLabel(?string $slug): ?string
     {
-        if (blank($slug)) {
+        if (blank($slug) || \App\Support\HiddenBanks::isHidden($slug)) {
             return null;
         }
 

@@ -5,6 +5,7 @@ use App\Models\BankAccounts;
 use App\Models\BankAccountLog;
 use App\Models\BankMaster;
 use App\Models\PurchasedOrderPaidAmounts;
+use App\Support\HiddenBanks;
 use Yajra\DataTables\DataTables;
 use App\Http\Controllers\UserActivityController;
 use Illuminate\Support\Facades\Validator;
@@ -43,6 +44,8 @@ class BankAccountsController extends Controller
         return $carry;
     }, 0);
     $availableFunds = $totalBalanceAED - $suggestedPaymentTotalAED;
+    // Totals above still include hidden banks; only their rows are left out.
+    $bankaccounts = $bankaccounts->reject(fn ($account) => HiddenBanks::isHidden($account->bank?->bank_name))->values();
     return view('bankaccounts.index', compact('bankaccounts', 'totalBalanceAED', 'availableFunds'));
 }
 
@@ -52,7 +55,7 @@ class BankAccountsController extends Controller
     public function create()
     {
         (new UserActivityController)->createActivity('Create Bank Account');
-        $banks = BankMaster::all();
+        $banks = BankMaster::visible();
         return view('bankaccounts.create', compact('banks'));
     }
 
@@ -97,6 +100,7 @@ class BankAccountsController extends Controller
     {
     (new UserActivityController)->createActivity('View Bank account Transitions');
     $bankaccount = BankAccounts::findOrFail($id);
+    abort_if(HiddenBanks::isHidden($bankaccount->bank?->bank_name), 404);
     if (request()->ajax()) {
         $transactions = $bankaccount->transactions;
         return DataTables::of($transactions)
@@ -123,7 +127,8 @@ class BankAccountsController extends Controller
     public function edit($id)
     {
         $bankAccount = BankAccounts::findOrFail($id);
-        $banks = BankMaster::all();
+        abort_if(HiddenBanks::isHidden($bankAccount->bank?->bank_name), 404);
+        $banks = BankMaster::visible();
         return view('bankaccounts.edit', compact('bankAccount', 'banks'));
     }
 
@@ -188,7 +193,10 @@ class BankAccountsController extends Controller
     public function getBankAccounts(Request $request)
     {
         $bankId = $request->query('bank_id');
-        $accounts = BankAccounts::where('bank_master_id', $bankId)->get();
+        $accounts = BankAccounts::with('bank')->where('bank_master_id', $bankId)->get()
+            ->reject(fn ($account) => HiddenBanks::isHidden($account->bank?->bank_name))
+            ->each->unsetRelation('bank')
+            ->values();
         return response()->json($accounts);
     }
 }

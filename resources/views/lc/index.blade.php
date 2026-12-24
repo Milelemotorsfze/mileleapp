@@ -186,7 +186,9 @@
                                 @endif
                             </td>
                             <td>
-                                @if (filled($lc->issuing_bank))
+                                @if (\App\Support\HiddenBanks::isHidden($lc->issuing_bank))
+                                    <span class="text-muted">—</span>
+                                @elseif (filled($lc->issuing_bank))
                                     {{ $lc->issuing_bank }}
                                 @else
                                     <span class="badge bg-danger">Not recorded</span>

@@ -6451,6 +6451,12 @@ class PurchasingOrderController extends Controller
                     ->first();
             }
 
+            // Hidden bank: the transaction stays visible, its bank details do not.
+            if (\App\Support\HiddenBanks::isHidden($bankMaster->bank_name ?? null)) {
+                $bankAccount = null;
+                $bankMaster = null;
+            }
+
             $swiftDetails = [
                 'transition_id' => $supplierAccountTransaction->id,
                 'transition_file' => $supplierAccountTransaction->transition_file ? asset($supplierAccountTransaction->transition_file) : null,
