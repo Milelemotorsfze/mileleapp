@@ -58,7 +58,7 @@ class SalesOrderController extends Controller
             if ($status === "SalesOrder") {
                 $id = Auth::user()->id;
 
-                $hasPermission = Auth::user()->hasPermissionForSelectedRole('sales-support-full-access');
+                $hasPermission = Auth::user()->hasPermissionForSelectedRole(['sales-support-full-access', 'so-view-only']);
                 $query = So::select([
                     DB::raw('MAX(COALESCE(calls.name, clients.name)) as customername'),
                     DB::raw('MAX(COALESCE(calls.email, clients.email)) as email'),
@@ -121,7 +121,11 @@ class SalesOrderController extends Controller
             }
         }
 
-        return view('dailyleads.salesorder');
+        // so-view-only opens the list without the update / cancel controls, unless the role also has a sales permission.
+        $isViewOnly = Auth::user()->hasPermissionForSelectedRole('so-view-only')
+            && !Auth::user()->hasPermissionForSelectedRole(['sales-support-full-access', 'sales-view', 'edit-so']);
+
+        return view('dailyleads.salesorder', compact('isViewOnly'));
     }
 
 

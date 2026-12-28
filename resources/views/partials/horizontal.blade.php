@@ -1598,6 +1598,7 @@
                                 $hasFullAccess = Auth::user()->hasPermissionForSelectedRole('sales-support-full-access');
                                 $hasLeadsViewOnly = Auth::user()->hasPermissionForSelectedRole('leads-view-only');
                                 $hasSalesView = Auth::user()->hasPermissionForSelectedRole('sales-view');
+                                $hasSoViewOnly = Auth::user()->hasPermissionForSelectedRole('so-view-only');
                                 @endphp
 
                                 @if ($hasFullAccess || $hasLeadsViewOnly || $hasSalesView)
@@ -1607,7 +1608,8 @@
                                         <span data-key="t-extra-pages">Leads</span>
                                     </a>
                                 </li>
-                                @if ($hasFullAccess || $hasSalesView)
+                                @endif
+                                @if ($hasFullAccess || $hasSalesView || $hasSoViewOnly)
                                 <li class="nav-item dropdown">
                                     <a class="nav-link dropdown-toggle arrow-none" href="{{ route('salesorder.index') }}" id="topnav-more" role="button">
                                         <i data-feather="check-circle"></i>
@@ -1615,7 +1617,6 @@
                                     </a>
                                 </li>
                                 @endif
-                            @endif
                             {{-- Visible to every role that can reach quotations or PFIs, not just sales. --}}
                             @if (Auth::user()->canAccessLcTransactions())
                                 <li class="nav-item dropdown">
