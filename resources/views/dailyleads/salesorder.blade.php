@@ -322,6 +322,7 @@ table.dataTable thead th select {
      Sales Order
     </h4>
 </div>
+@unless($isViewOnly)
 <!-- Modal for Updating Sales Person -->
 <div class="modal fade" id="updateSalespersonModal" tabindex="-1" aria-labelledby="updateSalespersonLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -348,6 +349,7 @@ table.dataTable thead th select {
         </div>
     </div>
 </div>
+@endunless
 <div class="modal fade" id="fileModal" tabindex="-1" aria-labelledby="fileModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
@@ -379,9 +381,13 @@ table.dataTable thead th select {
                   <th>Quotation Value</th>
                   <th>Quotation Notes</th>
                   <th>View First Quotation</th>
+                  @unless($isViewOnly)
                   <th>SO Update</th>
+                  @endunless
                   <th>Quotation Versions</th>
+                  @unless($isViewOnly)
                   <th>SO Cancel</th>
+                  @endunless
                  
                 </tr>
                 <tr>
@@ -395,9 +401,11 @@ table.dataTable thead th select {
         <th><select><option value="">All</option></select></th>
         <th><select><option value="">All</option></select></th>
         <th><select><option value="">All</option></select></th>
+        <th></th> <!-- No filter for the Quotation Versions button -->
+        @unless($isViewOnly)
         <th></th> <!-- No filter for the Update button -->
         <th></th> <!-- No filter for the Cancel button -->
-        <th></th>
+        @endunless
     </tr>
               </thead>
               <tbody>
@@ -407,6 +415,7 @@ table.dataTable thead th select {
         </div>
 
         <script>
+   const isViewOnly = @json($isViewOnly);
    $(document).ready(function () {
     var dataTable8 = $('#dtBasicExample3').DataTable({
         processing: true,
@@ -433,7 +442,7 @@ table.dataTable thead th select {
     data: 'name',
     name: 'users.name',
     render: function(data, type, row) {
-        if (row.calls_id === null) { // Check if calls_id is not null
+        if (!isViewOnly && row.calls_id === null) { // Check if calls_id is not null
             return `<a href="#" class="update-salesperson" 
                         data-so-id="${row.soid}" 
                         data-current-salesperson="${row.name}">
@@ -475,6 +484,7 @@ table.dataTable thead th select {
                     }
                 }
             },
+            @unless($isViewOnly)
             {
                 data: 'calls_id',
                 name: 'quotations.calls_id',
@@ -488,6 +498,7 @@ table.dataTable thead th select {
                     return `<a class="btn btn-sm btn-info" href="${updatesaleorder}" title="Update Sales Order"><i class="fa fa-window-maximize" aria-hidden="true"></i></a>`;
                 }
             },
+            @endunless
             {
                 data: 'soid',
                 name: 'so.id',
@@ -501,6 +512,7 @@ table.dataTable thead th select {
                     return `<a class="btn btn-sm btn-primary" href="${showSQuotations}" title="Show Quotation Versions"><i class="fa fa-eye" aria-hidden="true"></i></a>`;
                 }
             },
+            @unless($isViewOnly)
             {
                 data: 'soid',
                 name: 'so.id',
@@ -513,6 +525,7 @@ table.dataTable thead th select {
                     return '';
                 }
             }
+            @endunless
         ],
         columnDefs: [
         {
@@ -574,12 +587,14 @@ table.dataTable thead th select {
         }
     });
 
+    @unless($isViewOnly)
     // Global definition of the cancelSO function
     window.cancelSO = function (id) {
         if (confirm('Are you sure you want to cancel this Sales Order?')) {
             window.location.href = `{{ url('salesorder/cancel') }}/${id}`;
         }
     }
+    @endunless
 });
     var url = '{{ asset('storage/quotation_files/') }}';
             var QuotationUrl = url + '/' + '{{request()->quotationFilePath}}';
@@ -595,6 +610,7 @@ table.dataTable thead th select {
 $('#fileModal').on('hidden.bs.modal', function () {
     $('#fileViewer').attr('src', '');
 });
+@unless($isViewOnly)
 $(document).ready(function () {
     $(document).on('click', '.update-salesperson', function (e) {
     e.preventDefault();
@@ -660,5 +676,6 @@ $('#saveSalesperson').click(function () {
     });
 });
 });
+@endunless
 </script>
 @endsection

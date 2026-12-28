@@ -3,7 +3,8 @@
 @php
     $hasPermission = Auth::user()->hasPermissionForSelectedRole('sales-support-full-access')
         || Auth::user()->hasPermissionForSelectedRole('sales-view')
-        || Auth::user()->hasPermissionForSelectedRole('edit-so');
+        || Auth::user()->hasPermissionForSelectedRole('edit-so')
+        || Auth::user()->hasPermissionForSelectedRole('so-view-only');
 @endphp
 @if ($hasPermission)
     <div class="card">
