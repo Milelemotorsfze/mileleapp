@@ -36,7 +36,6 @@ use App\Http\Controllers\WoPDIStatusController;
 use App\Http\Controllers\WOVehicleDeliveryStatusController;
 use App\Http\Controllers\BOEPenaltyController;
 use App\Http\Controllers\WOBOEClaimsController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DemandPlanningPurchaseOrderController;
@@ -171,7 +170,10 @@ Route::get('/d', function () {
 });
 
 
-    Auth::routes();
+    Auth::routes(['register' => false]);
+    // Self-registration is not allowed. An empty 204 keeps the browser on the page it is already on;
+    // skipping "web" keeps /register out of the session's previous URL.
+    Route::any('register', fn () => response()->noContent())->withoutMiddleware('web');
     Route::middleware(['web'])->controller(AuthOtpController::class)->group(function(){
         Route::get('/otp/login', 'login')->name('otp.login');
         Route::post('/otp/generate', 'generate')->name('otp.generate');
