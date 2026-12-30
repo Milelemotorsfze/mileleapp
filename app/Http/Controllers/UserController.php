@@ -313,7 +313,7 @@ namespace App\Http\Controllers;
 
             // Check if validation fails
             if ($validator->fails()) {
-                return redirect('register')
+                return redirect()->back()
                             ->withErrors($validator)
                             ->withInput();
             }
