@@ -1062,7 +1062,7 @@ class SalesOrderController extends Controller
                 switch ($item->reference_type) {
                     case 'App\Models\Varaint':
                         $variantId = $item->reference_id;
-                        $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNotNull('vin')
+                        $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNull('deleted_at')->whereNotNull('vin')
                             ->whereNull('so_id')
                             ->whereNull('gdn_id')
                             ->when(!$hasPermission, function ($query) {
@@ -1078,7 +1078,7 @@ class SalesOrderController extends Controller
                         $variants = Varaint::where('master_model_lines_id', $item->reference_id)->get();
                         foreach ($variants as $variant) {
                             $variantId = $variant->id;
-                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNotNull('vin')
+                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNull('deleted_at')->whereNotNull('vin')
                                 ->whereNull('so_id')
                                 ->whereNull('gdn_id')
                                 ->when(!$hasPermission, function ($query) {
@@ -1094,7 +1094,7 @@ class SalesOrderController extends Controller
                         $variants = Varaint::where('brands_id', $item->reference_id)->get();
                         foreach ($variants as $variant) {
                             $variantId = $variant->id;
-                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNotNull('vin')
+                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNull('deleted_at')->whereNotNull('vin')
                                 ->whereNull('so_id')
                                 ->whereNull('gdn_id')
                                 ->when(!$hasPermission, function ($query) {
@@ -1391,7 +1391,7 @@ class SalesOrderController extends Controller
                 switch ($item->reference_type) {
                     case 'App\Models\Varaint':
                         $variantId = $item->reference_id;
-                        $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNotNull('vin')
+                        $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNull('deleted_at')->whereNotNull('vin')
                             ->where(function ($query) use ($sodetails) {
                                 $query->whereNull('so_id')
                                     ->orWhere('so_id', $sodetails->id);
@@ -1416,7 +1416,7 @@ class SalesOrderController extends Controller
                         $variants = Varaint::where('master_model_lines_id', $item->reference_id)->get();
                         foreach ($variants as $variant) {
                             $variantId = $variant->id;
-                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNotNull('vin')
+                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNull('deleted_at')->whereNotNull('vin')
                                 ->where(function ($query) use ($sodetails) {
                                     $query->whereNull('so_id')
                                         ->orWhere('so_id', $sodetails->id);
@@ -1441,7 +1441,7 @@ class SalesOrderController extends Controller
                         $variants = Varaint::where('brands_id', $item->reference_id)->get();
                         foreach ($variants as $variant) {
                             $variantId = $variant->id;
-                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNotNull('vin')
+                            $variantVehicles = DB::table('vehicles')->where('varaints_id', $variantId)->whereNull('deleted_at')->whereNotNull('vin')
                                 ->where(function ($query) use ($sodetails) {
                                     $query->whereNull('so_id')
                                         ->orWhere('so_id', $sodetails->id);
@@ -1509,7 +1509,7 @@ class SalesOrderController extends Controller
                 $missingSelectedIds = array_diff($selectedVehicleIds, $existingVehicleIds);
                 if (!empty($missingSelectedIds)) {
                     $selectedVehicles = DB::table('vehicles')
-                        ->whereIn('id', $missingSelectedIds)
+                        ->whereIn('id', $missingSelectedIds)->whereNull('deleted_at')
                         ->whereNotNull('vin')
                         ->select('id', 'vin', 'gdn_id')
                         ->get()
